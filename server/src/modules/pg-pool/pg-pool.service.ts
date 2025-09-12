@@ -26,7 +26,7 @@ export class PgPoolService implements OnModuleInit, OnModuleDestroy {
   async runInTransaction<R>(func: (client: PoolClient) => Promise<R>) {
     const client = await this.getConnection();
 
-    await client.query('START TRANSACTION');
+    await client.query('BEGIN');
 
     try {
       const result = await func(client);
@@ -35,6 +35,8 @@ export class PgPoolService implements OnModuleInit, OnModuleDestroy {
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
+    } finally {
+      client.release();
     }
   }
 

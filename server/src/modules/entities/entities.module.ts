@@ -8,6 +8,7 @@ import { BikecheckVoteModule } from './bikecheck-vote/bikecheck-vote.module';
 import { BikecheckChatMtmModule } from './bikecheck-chat-mtm/bikecheck-chat-mtm.module';
 import { FeatureAnalyticsModule } from './feature-analytics/feature-analytics.module';
 import { MigrationModule } from './migration/migration.module';
+import { SeasonModule } from './season/season.module';
 import { AdminModule } from './admin/admin.module';
 
 @Module({
@@ -21,6 +22,7 @@ import { AdminModule } from './admin/admin.module';
     FeatureAnalyticsModule,
     MigrationModule,
     AdminModule,
+    SeasonModule,
   ],
   exports: [
     BikecheckModule,
@@ -32,6 +34,7 @@ import { AdminModule } from './admin/admin.module';
     FeatureAnalyticsModule,
     MigrationModule,
     AdminModule,
+    SeasonModule,
   ],
 })
 export class EntitiesModule {}

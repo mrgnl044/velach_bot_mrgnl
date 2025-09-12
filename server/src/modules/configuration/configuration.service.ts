@@ -14,8 +14,10 @@ export class ConfigurationService implements JwtOptionsFactory {
 
   readonly adminPasscodeTTL: number; // in seconds
   readonly jwtSecret: string;
+  readonly publicChatId: string | undefined;
 
   constructor() {
+    const isProd = process.env.NODE_ENV === 'production';
     /**
      * DB connection config setup
      */
@@ -32,10 +34,9 @@ export class ConfigurationService implements JwtOptionsFactory {
     /**
      * Telegram config setup
      */
-    this.telegramBotToken = this.getStringValue(
-      'VELACH_BOT_TELEGRAM_TOKEN',
-      'telegram-bot-token',
-    );
+    this.telegramBotToken = isProd
+      ? this.getStringValueOrFail('VELACH_BOT_TELEGRAM_TOKEN')
+      : this.getStringValue('VELACH_BOT_TELEGRAM_TOKEN', 'telegram-bot-token');
 
     /**
      * Maximum message age
@@ -55,7 +56,14 @@ export class ConfigurationService implements JwtOptionsFactory {
       'VELACH_BOT_ADMIN_PASSCODE_TTL',
       60,
     );
-    this.jwtSecret = this.getStringValue('VELACH_BOT_JWT_SECRET', 'secret');
+    this.jwtSecret = isProd
+      ? this.getStringValueOrFail('VELACH_BOT_JWT_SECRET')
+      : this.getStringValue('VELACH_BOT_JWT_SECRET', 'secret');
+
+    /**
+     * Public chat/channel for autoposting
+     */
+    this.publicChatId = this.getStringValue('VELACH_BOT_PUBLIC_CHAT_ID');
   }
 
   createJwtOptions(): Promise<JwtModuleOptions> | JwtModuleOptions {

@@ -15,6 +15,8 @@ import { DbMiddlewareService } from 'src/modules/telegram-bot/middlewares/db-mid
 import { PreliminaryDataSaveService } from 'src/modules/telegram-bot/middlewares/preliminary-data-save-middleware.service';
 import { TemplatesService } from 'src/modules/telegram-bot/templates/templates.service';
 import { FeatureAnalyticsMiddlewareService } from 'src/modules/telegram-bot/middlewares/feature-analytics-middleware.service';
+import { ConfigurationService } from 'src/modules/configuration/configuration.service';
+import { SeasonService } from 'src/modules/entities/season/season.service';
 import { MessageAgeMiddlewareService } from 'src/modules/telegram-bot/middlewares/message-age-middleware.service';
 
 @Injectable()
@@ -27,6 +29,8 @@ export class CheckbikeCommandService {
     private bikecheckService: BikecheckService,
     private featureAnalyticsService: FeatureAnalyticsMiddlewareService,
     private messageAgeMiddlewareService: MessageAgeMiddlewareService,
+    private configurationService: ConfigurationService,
+    private seasonService: SeasonService,
   ) {}
 
   private async processMessage(ctx: Context): Promise<void> {
@@ -102,7 +106,17 @@ export class CheckbikeCommandService {
       getMessageFromOrFail(message).id.toString(),
     );
 
-    await this.bikecheckService.createActive(client, user.id, photo.file_id);
+    const bikecheck = await this.bikecheckService.createActive(
+      client,
+      user.id,
+      photo.file_id,
+    );
+
+    // attach to active season if any
+    const seasonId = await this.seasonService.getActiveSeasonId(client);
+    if (seasonId) {
+      await this.seasonService.attachBikecheck(client, seasonId, bikecheck.id);
+    }
 
     const text = await this.templatesService.renderTemplate(
       join(__dirname, 'templates', 'done.mustache'),
@@ -118,6 +132,22 @@ export class CheckbikeCommandService {
         ? message.message_thread_id
         : undefined,
     });
+
+    // Autopost to public channel/chat if configured
+    if (this.configurationService.publicChatId) {
+      try {
+        await ctx.telegram.copyMessage(
+          this.configurationService.publicChatId as unknown as number,
+          message.chat.id,
+          replyToMessage.message_id,
+          {
+            caption: undefined,
+          },
+        );
+      } catch (e) {
+        // ignore autopost errors to not block main flow
+      }
+    }
   }
 
   getMessageMiddleware(): Middleware {

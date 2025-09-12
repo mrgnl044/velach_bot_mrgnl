@@ -51,11 +51,13 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleInit(): Promise<void> {
     this.logger.log('Starting Telegram bot');
-    this.bot.launch();
+    await this.bot.launch({
+      allowedUpdates: ['message', 'callback_query', 'inline_query'],
+    });
   }
 
   async onModuleDestroy(): Promise<void> {
     this.logger.log('Stop Telegram bot');
-    this.bot.stop();
+    this.bot.stop('app_shutdown');
   }
 }

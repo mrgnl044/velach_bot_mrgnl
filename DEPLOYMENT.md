@@ -92,6 +92,7 @@ VELACH_BOT_DB_MAX_POOL_SIZE=10
 
 # Telegram Bot Configuration
 VELACH_BOT_TELEGRAM_TOKEN=your_telegram_bot_token_here
+VELACH_BOT_PUBLIC_CHAT_ID=@your_public_channel_or_numeric_id
 
 # Server Configuration
 VELACH_BOT_HOST=127.0.0.1
@@ -124,6 +125,8 @@ npm run create-tables
 ```bash
 npm run apply-migrations
 ```
+
+> Новые миграции включают таблицы сезонов (`Season`, `SeasonBikecheck`). Убедитесь, что миграция прошла успешно.
 
 ### (Опционально) Заполнение тестовыми данными:
 ```bash
@@ -249,6 +252,13 @@ psql -U velach_bot -d velach_bot < backup_file.sql
 ### Проверка статуса:
 ```bash
 pm2 status
+```
+
+### Эндпоинты статуса и метрик
+```bash
+curl http://127.0.0.1:20000/healthz   # liveness
+curl http://127.0.0.1:20000/readyz    # readiness
+curl http://127.0.0.1:20000/metrics   # prometheus
 ```
 
 ### Мониторинг ресурсов:
